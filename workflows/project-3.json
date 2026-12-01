@@ -63,4 +63,55 @@
     },
     {
       "parameters": {
-        "jsCode": "// Pairs: test ticket and AI response, in the same order\nconst testy = $('Test Suite').
+        "jsCode": "// Pairs: test ticket and AI response, in the same order\nconst testy = $('Test Suite').all().map(i => i.json);\nconst odpowiedzi = $input.all().map(i => {\n  let ai = i.json.output?.[0]?.content?.[0]?.text;\n  if (typeof ai === 'string') {\n    try { ai = JSON.parse(ai); } catch (e) { ai = null; }\n  }\n  return ai || {};\n});\n\nlet kategorieOk = 0, pilnoscOk = 0;\nconst pomylki = [];\n\ntesty.forEach((t, n) => {\n  const ai = odpowiedzi[n] || {};\n  const katOk = Array.isArray(t.kategorie) && t.kategorie.includes(ai.category);\n  const pilOk = ai.urgency === t.pilnosc;\n  if (katOk) kategorieOk++;\n  if (pilOk) pilnoscOk++;\n  if (!katOk || !pilOk) {\n    pomylki.push(`#${t.nr} \"${t.opis}\" | AI: ${ai.category}, ${ai.urgency} (confidence ${ai.confidence}) | expected: ${t.kategorie.join(' or ')}, ${t.pilnosc}`);\n  }\n});\n\nreturn [{\n  json: {\n    categories: `${kategorieOk}/${testy.length}`,\n    urgency: `${pilnoscOk}/${testy.length}`,\n    passed: kategorieOk >= 17,\n    mismatches: pomylki\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        0
+      ],
+      "id": "a11c3e5a-0e0a-4b68-aa04-f3bf3a5b6712",
+      "name": "Calculate Score"
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Test Suite",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test Suite": {
+      "main": [
+        [
+          {
+            "node": "AI: Classify",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI: Classify": {
+      "main": [
+        [
+          {
+            "node": "Calculate Score",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "instanceId": "09750650c302e625ac87e12ecdcf6d7cd0d41f6d2d715b93f9c921d5e2900583"
+  }
+}
