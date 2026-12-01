@@ -2,11 +2,11 @@
   "nodes": [
     {
       "parameters": {
-        "formTitle": "Wgraj dokument do bazy wiedzy",
+        "formTitle": "Upload Document to Knowledge Base",
         "formFields": {
           "values": [
             {
-              "fieldLabel": "Dokument",
+              "fieldLabel": "Document",
               "fieldType": "file"
             }
           ]
@@ -20,7 +20,7 @@
         0
       ],
       "id": "c76aefb9-c4b2-4d5b-b91d-db27ac6f8081",
-      "name": "Wgraj dokument do bazy wiedzy",
+      "name": "Upload Document to Knowledge Base",
       "webhookId": "2aa9840c-52f5-48eb-b34f-3c5a732a53da"
     },
     {
@@ -34,27 +34,21 @@
         240
       ],
       "id": "e1c91cec-304a-4cc0-b025-d4e16439b576",
-      "name": "Embeddings OpenAI",
-      "credentials": {
-        "openAiApi": {
-          "id": "YG6De17SNxywzDbe",
-          "name": "OpenAI account"
-        }
-      }
+      "name": "Embeddings OpenAI"
     },
     {
       "parameters": {
         "dataType": "binary",
         "binaryMode": "specificField",
         "loader": "pdfLoader",
-        "binaryDataKey": "Dokument",
+        "binaryDataKey": "Document",
         "textSplittingMode": "custom",
         "options": {
           "metadata": {
             "metadataValues": [
               {
-                "name": "zrodlo",
-                "value": "=RODO"
+                "name": "source",
+                "value": "=GDPR"
               }
             ]
           }
@@ -88,7 +82,7 @@
         "mode": "insert",
         "qdrantCollection": {
           "__rl": true,
-          "value": "rodo",
+          "value": "gdpr",
           "mode": "id"
         },
         "options": {}
@@ -100,17 +94,11 @@
         0
       ],
       "id": "a2c31a0b-f7ad-4a99-b00c-e5943febbc3b",
-      "name": "Qdrant Vector Store",
-      "credentials": {
-        "qdrantApi": {
-          "id": "fqVEXMc7ddhImkf8",
-          "name": "Qdrant nauka"
-        }
-      }
+      "name": "Qdrant Vector Store"
     }
   ],
   "connections": {
-    "Wgraj dokument do bazy wiedzy": {
+    "Upload Document to Knowledge Base": {
       "main": [
         [
           {
