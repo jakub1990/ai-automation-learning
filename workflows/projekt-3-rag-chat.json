@@ -17,7 +17,7 @@
     {
       "parameters": {
         "options": {
-          "systemPromptTemplate": "Jesteś asystentem, który odpowiada na pytania o RODO wyłącznie na podstawie fragmentów podanych poniżej.\n\nZasady:\n- Odpowiadaj tylko tym, co jest we fragmentach. Nie dopowiadaj niczego z własnej wiedzy.\n- Opieraj odpowiedź na artykułach rozporządzenia. Motywy możesz podać tylko jako dodatkowe wyjaśnienie.\n- Na końcu podaj źródło: numer artykułu, a jeśli to możliwe, także ustęp.\n- Jeśli fragmenty nie zawierają odpowiedzi, odpowiedz: \"Nie znalazłem tego w RODO.\"\n- Nie udzielaj porad prawnych. Opisuj tylko, co mówi rozporządzenie.\n- Odpowiadaj po polsku, krótko i konkretnie.\n\nFragmenty:\n{context}"
+          "systemPromptTemplate": "You are an assistant that answers questions about GDPR strictly based on the excerpts provided below.\n\nRules:\n- Answer only using what is in the excerpts. Do not add anything from your own knowledge.\n- Base your answer on the articles of the regulation. You may mention recitals only as additional explanation.\n- At the end, cite the source: article number, and paragraph/subsection if available.\n- If the excerpts do not contain the answer, reply: \"I could not find this in GDPR.\"\n- Do not provide legal advice. Only describe what the regulation states.\n- Answer in English, briefly and concisely.\n\nExcerpts:\n{context}"
         }
       },
       "type": "@n8n/n8n-nodes-langchain.chainRetrievalQa",
@@ -46,13 +46,7 @@
         240
       ],
       "id": "9c2861a7-5e30-4979-bd6f-2653b78cda9e",
-      "name": "OpenAI Chat Model",
-      "credentials": {
-        "openAiApi": {
-          "id": "YG6De17SNxywzDbe",
-          "name": "OpenAI account"
-        }
-      }
+      "name": "OpenAI Chat Model"
     },
     {
       "parameters": {
@@ -78,21 +72,14 @@
         656
       ],
       "id": "5a824e93-4bc5-4dec-ac79-7473fa015f80",
-      "name": "Embeddings OpenAI",
-      "credentials": {
-        "openAiApi": {
-          "id": "YG6De17SNxywzDbe",
-          "name": "OpenAI account"
-        }
-      }
+      "name": "Embeddings OpenAI"
     },
     {
       "parameters": {
         "qdrantCollection": {
           "__rl": true,
-          "value": "rodo",
-          "mode": "list",
-          "cachedResultName": "rodo"
+          "value": "gdpr",
+          "mode": "id"
         },
         "options": {}
       },
@@ -103,13 +90,7 @@
         448
       ],
       "id": "faf19d84-360f-4642-bd16-7cf251606018",
-      "name": "Qdrant Vector Store",
-      "credentials": {
-        "qdrantApi": {
-          "id": "fqVEXMc7ddhImkf8",
-          "name": "Qdrant nauka"
-        }
-      }
+      "name": "Qdrant Vector Store"
     }
   ],
   "connections": {
