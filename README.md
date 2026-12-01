@@ -43,4 +43,45 @@ An automated evaluation and regression-testing workflow in **n8n** that benchmar
 [OpenAI GPT-4.1-mini: Classify Each Case]
        │
        ▼
-[Code: Score Accuracy & Log Mismatches]
+[Code: Score Accuracy & Log Mismat
+```
+
+
+# Project 3 — GDPR RAG Knowledge Base & Question-Answering Chat (`projekt-3-rag-data.json` & `projekt-3-rag-chat.json`)
+
+A two-workflow **Retrieval-Augmented Generation (RAG)** setup in **n8n** backed by **OpenAI** embeddings/chat models and a **Qdrant** vector store (`gdpr` collection) for answering questions grounded in GDPR documentation.
+
+## Workflow 1: Knowledge Base Ingestion (`projekt-3-rag-data.json`)
+
+```text
+[Form Trigger: Upload Document]
+             │
+             ▼
+ [Qdrant Vector Store: Insert] ◄── [Embeddings OpenAI]
+             ▲
+             │
+   [Default Data Loader] ◄── [Recursive Character Text Splitter (overlap: 150)]
+```
+
+## Workflow 2: GDPR QA Chat (projekt-3-rag-chat.json))
+```text
+[Chat Trigger]
+       │
+       ▼
+[Question and Answer Chain] ◄── [OpenAI Chat Model: gpt-5-mini]
+       ▲
+       │
+[Vector Store Retriever (topK: 8)] ◄── [Qdrant Vector Store: gdpr] ◄── [Embeddings OpenAI]
+```
+
+
+
+
+
+
+
+
+
+
+
+ches]
