@@ -1,12 +1,12 @@
 # Project 2
 
-## IT Support Ticket Triage & Classification (n8n Workflow)
+### IT Support Ticket Triage & Classification (n8n Workflow)
 
 An automated IT helpdesk intake and triage workflow built in **n8n**. It captures employee support requests via a web form, classifies them using **OpenAI (`gpt-4.1-mini`)**, validates the structured JSON output with custom JavaScript guardrails, logs verified tickets to **Google Sheets**, and dispatches real-time **Discord** alerts for urgent issues or low-confidence predictions requiring human review.
 
 ---
 
-## Workflow Architecture
+### Workflow Architecture
 
 ```text
 [n8n Form Submission]
@@ -27,3 +27,4 @@ An automated IT helpdesk intake and triage workflow built in **n8n**. It capture
         │
         ▼
    <Urgency 3?> ── Yes ──► [Discord: Urgent Ticket Alert]
+```
