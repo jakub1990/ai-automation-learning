@@ -147,9 +147,6 @@ A companion error-monitoring workflow in **n8n** that catches failed workflow ex
 ```
 
 ### Setup
-
-
-1. Import error-alarm.json into n8n and configure your Discord webhook/credentials.
 2. Assign error-alarm.json as the Error Workflow in the settings of any workflow you want to monitor.
 
 1. Import `error-alarm.json` into **n8n** and configure your **Discord** webhook/credentials.
