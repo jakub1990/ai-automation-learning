@@ -1,0 +1,66 @@
+{
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "22ecdd72-d84e-4080-b31a-9b56c7658b92",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 20 test tickets with expected answers (\"answer key\")\nconst testy = [\n  ['I forgot my email password and cannot log in.', ['access'], 2],\n  ['I cannot connect to VPN and have a client call in 15 minutes.', ['access'], 3],\n  ['Please grant me access to the finance reports folder.', ['access'], 1],\n  ['My account got locked after three login attempts and I cannot work.', ['access'], 3],\n  ['The monitor flickers sometimes, but it is still usable.', ['hardware'], 1],\n  ['My laptop has not turned on since morning and I have nothing to work on.', ['hardware'], 3],\n  ['The printer on the second floor keeps jamming paper.', ['hardware'], 1],\n  ['My headset for client calls stopped working and I am on phone duty today.', ['hardware'], 3],\n  ['I need a second laptop charger for working from home.', ['hardware'], 1],\n  ['Excel freezes when opening large files.', ['software'], 2],\n  ['The Outlook calendar add-in stopped working after an update.', ['software'], 2],\n  ['Please install a PDF editing application.', ['software'], 1],\n  ['The customer support app throws an error when saving; the whole team is blocked.', ['software'], 3],\n  ['Teams is not showing notifications for new messages.', ['software'], 2],\n  ['Where can I order a new office chair?', ['other'], 1],\n  ['The air conditioning in the meeting room is not working.', ['other'], 1],\n  ['When is the next IT security training?', ['other'], 1],\n  ['It does not work.', ['other'], 2],\n  ['Since this morning my computer has been very slow and apps keep freezing.', ['hardware', 'software'], 2],\n  ['Someone called claiming to be from IT and asked for my password.', ['access', 'other'], 3]\n];\n\nreturn testy.map(([opis, kategorie, pilnosc], n) => ({\n  json: { nr: n + 1, opis, kategorie, pilnosc }\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "9be574a5-b674-4f32-8d13-8716ab55c1d4",
+      "name": "Test Suite"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4.1-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "You are an IT support assistant. You classify employee support tickets.\n\nCategories:\n- \"access\": passwords, accounts, VPN, permissions\n- \"hardware\": computer, monitor, printer, phone\n- \"software\": applications, software bugs, installation\n- \"other\": anything that does not fit above\n\nUrgency:\n1 = can wait a few days\n2 = needs to be resolved today\n3 = blocks work or client communication right now\n\nIf you are not sure about the category, choose \"other\" and set confidence below 60.\n\nReply strictly in JSON with no other text:\n{\"category\": \"...\", \"urgency\": 1, \"summary\": \"one sentence in English\", \"confidence\": 0-100}"
+            },
+            {
+              "content": "={{ $json.opis }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "textFormat": {
+            "textOptions": {
+              "type": "json_object"
+            }
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        448,
+        0
+      ],
+      "id": "7365e885-7749-4f11-9d08-3a6bfd9b4e64",
+      "name": "AI: Classify"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Pairs: test ticket and AI response, in the same order\nconst testy = $('Test Suite').
