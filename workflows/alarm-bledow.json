@@ -14,7 +14,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://discord.com/api/webhooks/1554951305099870208/a-ylFsyfTN1Rf3r2d4J6NzfDw19mzJoFoIlEQbwwcHZwORx8MUhDZoPqYSvz5xBUNHi6",
+        "url": "WEBHOOK_ADDRESS",
         "sendBody": true,
         "bodyParameters": {
           "parameters": [
