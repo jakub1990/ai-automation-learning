@@ -20,7 +20,7 @@
           "parameters": [
             {
               "name": "content",
-              "value": "=🚨 Przepływ {{ $json.workflow.name }} się wysypał: {{ $json.execution.error.message }}"
+              "value": "=🚨 Workflow {{ $json.workflow.name }} failed: {{ $json.execution.error.message }}"
             }
           ]
         },
@@ -33,7 +33,7 @@
         0
       ],
       "id": "2ae4480b-252e-4d25-bc1f-21524ad89d87",
-      "name": "Alarm na Discord"
+      "name": "Discord Alert"
     }
   ],
   "connections": {
@@ -41,7 +41,7 @@
       "main": [
         [
           {
-            "node": "Alarm na Discord",
+            "node": "Discord Alert",
             "type": "main",
             "index": 0
           }
@@ -53,11 +53,11 @@
     "Error Trigger": [
       {
         "workflow": {
-          "name": "Test alarmu"
+          "name": "Alert Test"
         },
         "execution": {
           "error": {
-            "message": "To tylko test"
+            "message": "This is only a test"
           }
         }
       }
