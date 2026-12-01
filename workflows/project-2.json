@@ -2,21 +2,21 @@
   "nodes": [
     {
       "parameters": {
-        "formTitle": "Zgłoszenie do IT",
-        "formDescription": "Opisz problem, a my się nim zajmiemy.",
+        "formTitle": "IT Support Request",
+        "formDescription": "Describe your issue and we will take care of it.",
         "formFields": {
           "values": [
             {
-              "fieldLabel": "Imię:",
+              "fieldLabel": "Name:",
               "requiredField": true
             },
             {
-              "fieldLabel": "E-mail:",
+              "fieldLabel": "Email:",
               "fieldType": "email",
               "requiredField": true
             },
             {
-              "fieldLabel": "Opis problemu:",
+              "fieldLabel": "Issue description:",
               "fieldType": "textarea",
               "requiredField": true
             }
@@ -46,10 +46,10 @@
           "values": [
             {
               "role": "system",
-              "content": "Jesteś asystentem działu IT. Klasyfikujesz zgłoszenia pracowników.\n\nKategorie:\n- \"dostęp\": hasła, konta, VPN, uprawnienia\n- \"sprzęt\": komputer, monitor, drukarka, telefon\n- \"oprogramowanie\": aplikacje, błędy programów, instalacja\n- \"inne\": wszystko, co nie pasuje wyżej\n\nPilność:\n1 = może poczekać kilka dni\n2 = trzeba załatwić dziś\n3 = blokuje pracę albo kontakt z klientem teraz\n\nJeśli nie masz pewności co do kategorii, wybierz \"inne\" i ustaw pewnosc poniżej 60.\n\nOdpowiedz wyłącznie w JSON, bez żadnego innego tekstu:\n{\"kategoria\": \"...\", \"pilnosc\": 1, \"streszczenie\": \"jedno zdanie po polsku\", \"pewnosc\": 0-100}"
+              "content": "You are an IT support assistant. You classify employee support tickets.\n\nCategories:\n- \"access\": passwords, accounts, VPN, permissions\n- \"hardware\": computer, monitor, printer, phone\n- \"software\": applications, software bugs, installation\n- \"other\": anything that does not fit above\n\nUrgency:\n1 = can wait a few days\n2 = needs to be resolved today\n3 = blocks work or client communication right now\n\nIf you are not sure about the category, choose \"other\" and set confidence below 60.\n\nReply strictly in JSON with no other text:\n{\"category\": \"...\", \"urgency\": 1, \"summary\": \"one sentence in English\", \"confidence\": 0-100}"
             },
             {
-              "content": "={{ $json[\"Opis problemu:\"] }}"
+              "content": "={{ $json[\"Issue description:\"] }}"
             }
           ]
         },
@@ -69,18 +69,12 @@
         0
       ],
       "id": "c96c1233-d5ed-4f7f-b45c-3171ccbf6fae",
-      "name": "AI: klasyfikuj",
-      "credentials": {
-        "openAiApi": {
-          "id": "xTp2k1cQEb00yOiX",
-          "name": "OpenAI nauka"
-        }
-      }
+      "name": "AI: Classify"
     },
     {
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "// Dane z formularza i odpowiedź AI\nconst zgloszenie = $('On form submission').item.json;\nlet ai = $json.output?.[0]?.content?.[0]?.text;\n\n// Gdyby AI zwróciło tekst zamiast danych, próbujemy go odczytać\nif (typeof ai === 'string') {\n  try { ai = JSON.parse(ai); } catch (e) { ai = null; }\n}\n\nconst kategorie = ['dostęp', 'sprzęt', 'oprogramowanie', 'inne'];\nconst problemy = [];\n\nif (!ai || typeof ai !== 'object') {\n  problemy.push('AI nie zwróciło poprawnego JSON-a');\n} else {\n  if (!kategorie.includes(ai.kategoria)) problemy.push('nieznana kategoria: ' + ai.kategoria);\n  if (![1, 2, 3].includes(ai.pilnosc)) problemy.push('zła pilność: ' + ai.pilnosc);\n  if (!ai.streszczenie) problemy.push('brak streszczenia');\n  if (typeof ai.pewnosc !== 'number') problemy.push('brak pewności');\n  else if (ai.pewnosc < 60) problemy.push('niska pewność: ' + ai.pewnosc);\n}\n\nreturn {\n  json: {\n    imie: zgloszenie['Imię:'],\n    email: zgloszenie['E-mail:'],\n    opis: zgloszenie['Opis problemu:'],\n    kategoria: ai?.kategoria ?? 'inne',\n    pilnosc: ai?.pilnosc ?? 2,\n    streszczenie: ai?.streszczenie ?? '',\n    pewnosc: ai?.pewnosc ?? 0,\n    doSprawdzenia: problemy.length > 0,\n    problemy: problemy.join('; '),\n    data: zgloszenie.submittedAt\n  }\n};"
+        "jsCode": "// Form submission data and AI response\nconst ticket = $('On form submission').item.json;\nlet ai =$json.output?.[0]?.content?.[0]?.text;\n\n// Parse text if AI returned a JSON string\nif (typeof ai === 'string') {\n  try { ai = JSON.parse(ai); } catch (e) { ai = null; }\n}\n\nconst categories = ['access', 'hardware', 'software', 'other'];\nconst issues = [];\n\nif (!ai || typeof ai !== 'object') {\n  issues.push('AI did not return valid JSON');\n} else {\n  if (!categories.includes(ai.category)) issues.push('unknown category: ' + ai.category);\n  if (![1, 2, 3].includes(ai.urgency)) issues.push('invalid urgency: ' + ai.urgency);\n  if (!ai.summary) issues.push('missing summary');\n  if (typeof ai.confidence !== 'number') issues.push('missing confidence score');\n  else if (ai.confidence < 60) issues.push('low confidence: ' + ai.confidence);\n}\n\nreturn {\n  json: {\n    name: ticket['Name:'],\n    email: ticket['Email:'],\n    description: ticket['Issue description:'],\n    category: ai?.category ?? 'other',\n    urgency: ai?.urgency ?? 2,\n    summary: ai?.summary ?? '',\n    confidence: ai?.confidence ?? 0,\n    needsReview: issues.length > 0,\n    issues: issues.join('; '),\n    date: ticket.submittedAt\n  }\n};"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -89,318 +83,9 @@
         0
       ],
       "id": "8353dbeb-120a-4f05-a120-a0ac915b9a1e",
-      "name": "Sprawdź odpowiedź AI"
+      "name": "Validate AI Response"
     },
     {
       "parameters": {
         "conditions": {
           "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "loose",
-            "version": 3
-          },
-          "conditions": [
-            {
-              "id": "58386495-926e-4161-a21e-5ad7754e031e",
-              "leftValue": "={{ $json.doSprawdzenia }}",
-              "rightValue": "",
-              "operator": {
-                "type": "boolean",
-                "operation": "true",
-                "singleValue": true
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "looseTypeValidation": true,
-        "options": {}
-      },
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.3,
-      "position": [
-        800,
-        0
-      ],
-      "id": "13ecea37-8a72-4a3b-a123-5f672ee015d4",
-      "name": "Do sprawdzenia?"
-    },
-    {
-      "parameters": {
-        "operation": "append",
-        "documentId": {
-          "__rl": true,
-          "value": "1oEAlf9940HT_jcI4Fn8u4UffavX6bgMRihucm0K1-E4",
-          "mode": "list",
-          "cachedResultName": "Zgłoszenia IT",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1oEAlf9940HT_jcI4Fn8u4UffavX6bgMRihucm0K1-E4/edit?usp=drivesdk"
-        },
-        "sheetName": {
-          "__rl": true,
-          "value": "gid=0",
-          "mode": "list",
-          "cachedResultName": "Arkusz1",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1oEAlf9940HT_jcI4Fn8u4UffavX6bgMRihucm0K1-E4/edit#gid=0"
-        },
-        "columns": {
-          "mappingMode": "defineBelow",
-          "value": {
-            "data": "={{ $json.data }}",
-            "imie": "={{ $json.imie }}",
-            "email": "={{ $json.email }}",
-            "kategoria": "={{ $json.kategoria }}",
-            "pilnosc": "={{ $json.pilnosc }}",
-            "streszczenie": "={{ $json.streszczenie }}",
-            "pewnosc": "={{ $json.pewnosc }}"
-          },
-          "matchingColumns": [],
-          "schema": [
-            {
-              "id": "data",
-              "displayName": "data",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "imie",
-              "displayName": "imie",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "email",
-              "displayName": "email",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "kategoria",
-              "displayName": "kategoria",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "pilnosc",
-              "displayName": "pilnosc",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "streszczenie",
-              "displayName": "streszczenie",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "pewnosc",
-              "displayName": "pewnosc",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
-            }
-          ],
-          "attemptToConvertTypes": false,
-          "convertFieldsToString": false
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.googleSheets",
-      "typeVersion": 4.7,
-      "position": [
-        1024,
-        96
-      ],
-      "id": "c68daaa4-ea55-4f5b-82c0-6eaf1fb35bfb",
-      "name": "Zapisz w arkuszu",
-      "credentials": {
-        "googleSheetsOAuth2Api": {
-          "id": "PHxatFgIbcsIQDxp",
-          "name": "Google Sheets account"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "loose",
-            "version": 3
-          },
-          "conditions": [
-            {
-              "id": "c0cd9e09-b159-4be2-a001-cd23e616103a",
-              "leftValue": "={{ $('Sprawdź odpowiedź AI').item.json.pilnosc }}",
-              "rightValue": 3,
-              "operator": {
-                "type": "number",
-                "operation": "equals"
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "looseTypeValidation": true,
-        "options": {}
-      },
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.3,
-      "position": [
-        1248,
-        96
-      ],
-      "id": "bd11e869-b363-45fb-ae6f-54939f9f6390",
-      "name": "Pilne?"
-    },
-    {
-      "parameters": {
-        "method": "POST",
-        "url": "ADRES_DISCORD",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
-            {
-              "name": "content",
-              "value": "=🚨 Pilne zgłoszenie [{{ $('Sprawdź odpowiedź AI').item.json.kategoria }}] {{ $('Sprawdź odpowiedź AI').item.json.streszczenie }} Od: {{ $('Sprawdź odpowiedź AI').item.json.imie }} ({{ $('Sprawdź odpowiedź AI').item.json.email }})"
-            }
-          ]
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.5,
-      "position": [
-        1472,
-        96
-      ],
-      "id": "8911c921-ac29-4913-a4b2-b9105929cf69",
-      "name": "Discord: pilne"
-    },
-    {
-      "parameters": {
-        "method": "POST",
-        "url": "ADRES_DISCORD",
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
-            {
-              "name": "content",
-              "value": "=🔎 Zgłoszenie do sprawdzenia przez człowieka\n  Od: {{ $json.imie }} ({{ $json.email }})\n  Opis: {{ $json.opis }}\n  Powód: {{ $json.problemy }}"
-            }
-          ]
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.5,
-      "position": [
-        1024,
-        -96
-      ],
-      "id": "ec9fd803-b650-4ecf-871e-d101a0175858",
-      "name": "Discord: do sprawdzenia"
-    }
-  ],
-  "connections": {
-    "On form submission": {
-      "main": [
-        [
-          {
-            "node": "AI: klasyfikuj",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "AI: klasyfikuj": {
-      "main": [
-        [
-          {
-            "node": "Sprawdź odpowiedź AI",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Sprawdź odpowiedź AI": {
-      "main": [
-        [
-          {
-            "node": "Do sprawdzenia?",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Do sprawdzenia?": {
-      "main": [
-        [
-          {
-            "node": "Discord: do sprawdzenia",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Zapisz w arkuszu",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Zapisz w arkuszu": {
-      "main": [
-        [
-          {
-            "node": "Pilne?",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Pilne?": {
-      "main": [
-        [
-          {
-            "node": "Discord: pilne",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    }
-  },
-  "pinData": {},
-  "meta": {
-    "templateCredsSetupCompleted": true,
-    "instanceId": "434f97a4d58b932e756c947bd51d2939c9755725df045c45a75f73a3885472c0"
-  }
-}
