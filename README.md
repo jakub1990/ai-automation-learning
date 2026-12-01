@@ -47,11 +47,11 @@ An automated evaluation and regression-testing workflow in **n8n** that benchmar
 ```
 
 
-# Project 3 — GDPR RAG Knowledge Base & Question-Answering Chat (`projekt-3-rag-data.json` & `projekt-3-rag-chat.json`)
+# Project 3 — GDPR RAG Knowledge Base & Question-Answering Chat (`project-3-rag-data.json` & `project-3-rag-chat.json`)
 
 A two-workflow **Retrieval-Augmented Generation (RAG)** setup in **n8n** backed by **OpenAI** embeddings/chat models and a **Qdrant** vector store (`gdpr` collection) for answering questions grounded in GDPR documentation.
 
-## Workflow 1: Knowledge Base Ingestion (`projekt-3-rag-data.json`)
+## Workflow 1: Knowledge Base Ingestion (`project-3-rag-data.json`)
 
 ```text
 [Form Trigger: Upload Document]
@@ -63,7 +63,8 @@ A two-workflow **Retrieval-Augmented Generation (RAG)** setup in **n8n** backed 
    [Default Data Loader] ◄── [Recursive Character Text Splitter (overlap: 150)]
 ```
 
-## Workflow 2: GDPR QA Chat (projekt-3-rag-chat.json))
+## Workflow 2: GDPR QA Chat (`project-3-rag-chat.json`)
+
 ```text
 [Chat Trigger]
        │
@@ -73,9 +74,6 @@ A two-workflow **Retrieval-Augmented Generation (RAG)** setup in **n8n** backed 
        │
 [Vector Store Retriever (topK: 8)] ◄── [Qdrant Vector Store: gdpr] ◄── [Embeddings OpenAI]
 ```
-
-
-
 
 
 
