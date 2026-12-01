@@ -74,7 +74,7 @@
     {
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "// Form submission data and AI response\nconst ticket = $('On form submission').item.json;\nlet ai =$json.output?.[0]?.content?.[0]?.text;\n\n// Parse text if AI returned a JSON string\nif (typeof ai === 'string') {\n  try { ai = JSON.parse(ai); } catch (e) { ai = null; }\n}\n\nconst categories = ['access', 'hardware', 'software', 'other'];\nconst issues = [];\n\nif (!ai || typeof ai !== 'object') {\n  issues.push('AI did not return valid JSON');\n} else {\n  if (!categories.includes(ai.category)) issues.push('unknown category: ' + ai.category);\n  if (![1, 2, 3].includes(ai.urgency)) issues.push('invalid urgency: ' + ai.urgency);\n  if (!ai.summary) issues.push('missing summary');\n  if (typeof ai.confidence !== 'number') issues.push('missing confidence score');\n  else if (ai.confidence < 60) issues.push('low confidence: ' + ai.confidence);\n}\n\nreturn {\n  json: {\n    name: ticket['Name:'],\n    email: ticket['Email:'],\n    description: ticket['Issue description:'],\n    category: ai?.category ?? 'other',\n    urgency: ai?.urgency ?? 2,\n    summary: ai?.summary ?? '',\n    confidence: ai?.confidence ?? 0,\n    needsReview: issues.length > 0,\n    issues: issues.join('; '),\n    date: ticket.submittedAt\n  }\n};"
+        "jsCode": "// Form submission data and AI response\nconst ticket = $('On form submission').item.json;\nlet ai = $json.output?.[0]?.content?.[0]?.text;\n\n// Parse text if AI returned a JSON string\nif (typeof ai === 'string') {\n  try { ai = JSON.parse(ai); } catch (e) { ai = null; }\n}\n\nconst categories = ['access', 'hardware', 'software', 'other'];\nconst issues = [];\n\nif (!ai || typeof ai !== 'object') {\n  issues.push('AI did not return valid JSON');\n} else {\n  if (!categories.includes(ai.category)) issues.push('unknown category: ' + ai.category);\n  if (![1, 2, 3].includes(ai.urgency)) issues.push('invalid urgency: ' + ai.urgency);\n  if (!ai.summary) issues.push('missing summary');\n  if (typeof ai.confidence !== 'number') issues.push('missing confidence score');\n  else if (ai.confidence < 60) issues.push('low confidence: ' + ai.confidence);\n}\n\nreturn {\n  json: {\n    name: ticket['Name:'],\n    email: ticket['Email:'],\n    description: ticket['Issue description:'],\n    category: ai?.category ?? 'other',\n    urgency: ai?.urgency ?? 2,\n    summary: ai?.summary ?? '',\n    confidence: ai?.confidence ?? 0,\n    needsReview: issues.length > 0,\n    issues: issues.join('; '),\n    date: ticket.submittedAt\n  }\n};"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -89,3 +89,303 @@
       "parameters": {
         "conditions": {
           "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "58386495-926e-4161-a21e-5ad7754e031e",
+              "leftValue": "={{ $json.needsReview }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        800,
+        0
+      ],
+      "id": "13ecea37-8a72-4a3b-a123-5f672ee015d4",
+      "name": "Needs Review?"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "date": "={{ $json.date }}",
+            "name": "={{ $json.name }}",
+            "email": "={{ $json.email }}",
+            "category": "={{ $json.category }}",
+            "urgency": "={{ $json.urgency }}",
+            "summary": "={{ $json.summary }}",
+            "confidence": "={{ $json.confidence }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "date",
+              "displayName": "date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "urgency",
+              "displayName": "urgency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "summary",
+              "displayName": "summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "confidence",
+              "displayName": "confidence",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1024,
+        96
+      ],
+      "id": "c68daaa4-ea55-4f5b-82c0-6eaf1fb35bfb",
+      "name": "Save to Sheet"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "c0cd9e09-b159-4be2-a001-cd23e616103a",
+              "leftValue": "={{ $('Validate AI Response').item.json.urgency }}",
+              "rightValue": 3,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1248,
+        96
+      ],
+      "id": "bd11e869-b363-45fb-ae6f-54939f9f6390",
+      "name": "Urgent?"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "DISCORD_WEBHOOK_URL",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "content",
+              "value": "=🚨 Urgent ticket [{{ $('Validate AI Response').item.json.category }}] {{ $('Validate AI Response').item.json.summary }} From: {{ $('Validate AI Response').item.json.name }} ({{ $('Validate AI Response').item.json.email }})"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1472,
+        96
+      ],
+      "id": "8911c921-ac29-4913-a4b2-b9105929cf69",
+      "name": "Discord: Urgent"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "DISCORD_WEBHOOK_URL",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "content",
+              "value": "=🔎 Ticket requires human review\nFrom: {{ $json.name }} ({{ $json.email }})\nDescription: {{ $json.description }}\nReason: {{ $json.issues }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1024,
+        -96
+      ],
+      "id": "ec9fd803-b650-4ecf-871e-d101a0175858",
+      "name": "Discord: Needs Review"
+    }
+  ],
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "AI: Classify",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI: Classify": {
+      "main": [
+        [
+          {
+            "node": "Validate AI Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate AI Response": {
+      "main": [
+        [
+          {
+            "node": "Needs Review?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Needs Review?": {
+      "main": [
+        [
+          {
+            "node": "Discord: Needs Review",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Save to Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save to Sheet": {
+      "main": [
+        [
+          {
+            "node": "Urgent?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Urgent?": {
+      "main": [
+        [
+          {
+            "node": "Discord: Urgent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "434f97a4d58b932e756c947bd51d2939c9755725df045c45a75f73a3885472c0"
+  }
+}
