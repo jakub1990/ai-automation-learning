@@ -43,7 +43,7 @@ An automated evaluation and regression-testing workflow in **n8n** that benchmar
 [OpenAI GPT-4.1-mini: Classify Each Case]
        │
        ▼
-[Code: Score Accuracy & Log Mismat
+[Code: Score Accuracy & Log Mismatches]
 ```
 
 
@@ -74,12 +74,5 @@ A two-workflow **Retrieval-Augmented Generation (RAG)** setup in **n8n** backed 
        │
 [Vector Store Retriever (topK: 8)] ◄── [Qdrant Vector Store: gdpr] ◄── [Embeddings OpenAI]
 ```
-
-
-
-
-
-
-
 
 ches]
