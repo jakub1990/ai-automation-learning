@@ -25,3 +25,22 @@ An automated IT helpdesk intake and triage workflow built in **n8n**. It capture
         │
         ▼
    <Urgency 3?> ── Yes ──► [Discord: Urgent Ticket Alert]
+```
+
+## Project 2 — IT Ticket Classifier Evaluation Suite (`project-2.json`)
+
+An automated evaluation and regression-testing workflow in **n8n** that benchmarks the IT support ticket classifier (`gpt-4.1-mini`) against a fixed dataset of **20 test cases** with expected categories and urgency levels.
+
+### Workflow Architecture
+
+```text
+[Manual Trigger]
+       │
+       ▼
+[Code: 20-Case Test Suite]
+       │
+       ▼
+[OpenAI GPT-4.1-mini: Classify Each Case]
+       │
+       ▼
+[Code: Score Accuracy & Log Mismatches]
